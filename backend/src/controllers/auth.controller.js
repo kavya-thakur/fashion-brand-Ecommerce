@@ -1,7 +1,7 @@
 const userModel = require("../models/user.model");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
-
+const isProd = process.env.NODE_ENV === "production";
 async function registerUser(req, res) {
   const { username, email, password, role = "user" } = req.body;
   try {
@@ -29,11 +29,10 @@ async function registerUser(req, res) {
       },
       process.env.JWT_SECRET,
     );
-
     res.cookie("token", token, {
       httpOnly: true,
-      sameSite: "lax",
-      secure: false,
+      secure: isProd,
+      sameSite: isProd ? "None" : "Lax",
       path: "/",
     });
     res.status(201).json({ message: "user is created successfully", user });
