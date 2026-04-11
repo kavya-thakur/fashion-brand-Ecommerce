@@ -4,11 +4,13 @@ import { easeIn, motion } from "framer-motion";
 import toast from "react-hot-toast";
 import { useCart } from "../../Context/CartContext";
 import API from "../../services/api";
+import { useAuth } from "../../Context/AuthContext";
+
 export default function Login() {
   const { fetchCart } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
-
+  const { setUser } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -25,16 +27,20 @@ export default function Login() {
         password,
       });
 
+      const res = await API.get("/api/auth/me");
+
+      setUser(res.data.user);
+
       await fetchCart();
+
       toast.success("Login Successfully");
+
       navigate(redirectPath);
-      window.location.reload();
     } catch (err) {
       console.log(err);
       setError(err.response?.data?.message || "Incorrect email or password.");
     }
   };
-
   return (
     <motion.div
       initial={{ y: 24 }}

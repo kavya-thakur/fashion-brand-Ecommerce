@@ -10,13 +10,13 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import SearchOverlay from "./SearchOverlay";
 import { useCart } from "../../Context/CartContext";
-import API from "../../services/api";
+import { useAuth } from "../../Context/AuthContext";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [user, setUser] = useState(null);
+  const { user } = useAuth();
 
   const location = useLocation();
   const isHome = location.pathname === "/";
@@ -31,18 +31,6 @@ export default function Navbar() {
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
   }, [open]);
-
-  useEffect(() => {
-    async function loadUser() {
-      try {
-        const res = await API.get("/api/auth/me");
-        setUser(res.data.user);
-      } catch {
-        setUser(null);
-      }
-    }
-    loadUser();
-  }, []);
 
   const transparentNavbar = isHome && !scrolled;
   const themeClass = transparentNavbar ? "text-white" : "text-black";

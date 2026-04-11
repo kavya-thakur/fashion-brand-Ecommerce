@@ -1,47 +1,33 @@
 import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { User, LogOut, Package, ChevronRight } from "lucide-react";
-import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useCart } from "../Context/CartContext";
-import API from "../services/api"; // ✅ use this
+import { useAuth } from "../Context/AuthContext";
+import API from "../services/api";
 
 export default function Account() {
   const { dispatch } = useCart();
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { user, loading, setUser } = useAuth(); // ✅ single source
   const navigate = useNavigate();
 
-  useEffect(() => {
-    async function fetchUser() {
-      try {
-        const res = await API.get("/api/auth/me");
-        setUser(res.data.user);
-      } catch {
-        setUser(null);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchUser();
-  }, []);
-
-  useEffect(() => {
-    if (!loading && !user) {
-      navigate("/login");
-    }
-  }, [loading, user, navigate]);
+  // ✅ handle redirect properly
+  if (!loading && !user) {
+    navigate("/login");
+    return null;
+  }
 
   const handleLogout = async () => {
     try {
       await API.post("/api/auth/logout");
 
       dispatch({ type: "CLEAR" });
+
+      setUser(null); // 🔥 updates entire app instantly
+
       toast.success("Logged out successfully");
 
       navigate("/login");
-      window.location.reload();
     } catch {
       toast.error("Failed to logout");
     }
@@ -65,6 +51,7 @@ export default function Account() {
       </motion.header>
 
       <div className="space-y-6">
+        {/* Profile */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -74,6 +61,7 @@ export default function Account() {
             <div className="w-14 h-14 rounded-full bg-neutral-100 flex items-center justify-center border border-neutral-200">
               <User className="w-7 h-7 text-neutral-600" />
             </div>
+
             <div>
               <p className="text-lg font-semibold text-neutral-900">
                 {user?.name || "User"}
@@ -85,13 +73,14 @@ export default function Account() {
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={handleLogout}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 transition-colors"
           >
             <LogOut className="w-4 h-4" />
             Sign Out
           </motion.button>
         </motion.div>
 
+        {/* Orders */}
         <div className="grid gap-4">
           <h2 className="text-xs font-bold uppercase tracking-widest text-neutral-400 ml-1">
             Shopping
@@ -107,6 +96,7 @@ export default function Account() {
                 <div className="w-11 h-11 rounded-xl bg-neutral-50 flex items-center justify-center group-hover:bg-black group-hover:text-white transition-colors">
                   <Package className="w-5 h-5" />
                 </div>
+
                 <div>
                   <p className="font-semibold text-neutral-900">
                     Order History
@@ -116,6 +106,7 @@ export default function Account() {
                   </p>
                 </div>
               </div>
+
               <ChevronRight className="w-5 h-5 text-neutral-300 group-hover:text-neutral-900 transition-colors" />
             </motion.div>
           </Link>
