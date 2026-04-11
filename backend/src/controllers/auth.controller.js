@@ -87,8 +87,8 @@ async function loginUser(req, res) {
 
     res.cookie("token", token, {
       httpOnly: true,
-      sameSite: "lax",
-      secure: false,
+      secure: isProd,
+      sameSite: isProd ? "none" : "lax",
       path: "/",
     });
 
