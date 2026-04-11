@@ -3,15 +3,18 @@ import { useSearchParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { useCart } from "../Context/CartContext";
-import axios from "axios";
+import API from "../services/api";
+
 export default function PaymentResult() {
   const { dispatch } = useCart();
   const [params] = useSearchParams();
   const orderId = params.get("order_id");
+
   const [status, setStatus] = useState("checking");
 
   const statusRef = useRef("checking");
   const pollIntervalRef = useRef(null);
+  const hasClearedRef = useRef(false);
 
   useEffect(() => {
     if (!orderId) {
@@ -19,21 +22,21 @@ export default function PaymentResult() {
       return;
     }
 
+    const stopPolling = () => {
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current);
+        pollIntervalRef.current = null;
+      }
+    };
+
     const checkPayment = async () => {
       try {
-        const res = await fetch(
-          `http://localhost:3000/api/payment/verify/${orderId}`,
-        );
-
-        if (!res.ok) return;
-
-        const data = await res.json();
-        const currentStatus = data.status?.toLowerCase();
+        const res = await API.get(`/api/payment/verify/${orderId}`);
+        const currentStatus = res.data.status?.toLowerCase();
 
         if (currentStatus === "paid") {
           setStatus("success");
           statusRef.current = "success";
-
           stopPolling();
         } else if (currentStatus === "failed") {
           setStatus("failed");
@@ -50,17 +53,13 @@ export default function PaymentResult() {
       }
     };
 
-    const stopPolling = () => {
-      if (pollIntervalRef.current) {
-        clearInterval(pollIntervalRef.current);
-        pollIntervalRef.current = null;
-      }
-    };
-
+    // initial check
     checkPayment();
 
+    // polling
     pollIntervalRef.current = setInterval(checkPayment, 4000);
 
+    // safety timeout (60s)
     const safetyTimeout = setTimeout(() => {
       if (statusRef.current === "checking") {
         stopPolling();
@@ -73,26 +72,29 @@ export default function PaymentResult() {
       clearTimeout(safetyTimeout);
     };
   }, [orderId]);
-  const hasClearedRef = useRef(false);
 
+  // ✅ Clear cart ONLY after success (backend first)
   useEffect(() => {
     if (status === "success" && !hasClearedRef.current) {
       hasClearedRef.current = true;
 
-      dispatch({ type: "CLEAR" });
-
-      axios
-        .delete("http://localhost:3000/api/cart/clear", {
-          withCredentials: true,
-        })
-        .catch((err) => {
+      const clearCart = async () => {
+        try {
+          await API.delete("/api/cart/clear"); // 🔥 backend first
+          dispatch({ type: "CLEAR" }); // 🔥 then frontend
+        } catch (err) {
           console.error("Cart clear failed:", err);
-        });
+        }
+      };
+
+      clearCart();
     }
   }, [status, dispatch]);
+
   return (
     <div className="min-h-[80vh] flex items-center justify-center bg-white px-6">
       <AnimatePresence mode="wait">
+        {/* 🔄 Checking */}
         {status === "checking" && (
           <motion.div
             key="checking"
@@ -102,7 +104,7 @@ export default function PaymentResult() {
             className="text-center space-y-6"
           >
             <Loader2
-              className="w-12 h-12 animate-spin mx-auto text-neutral-200"
+              className="w-12 h-12 animate-spin mx-auto text-neutral-300"
               strokeWidth={1}
             />
             <div className="space-y-2">
@@ -116,6 +118,7 @@ export default function PaymentResult() {
           </motion.div>
         )}
 
+        {/* ✅ Success */}
         {status === "success" && (
           <motion.div
             key="success"
@@ -131,19 +134,22 @@ export default function PaymentResult() {
                 />
               </div>
             </div>
+
             <div className="space-y-3">
               <h1 className="text-2xl md:text-3xl font-light uppercase tracking-tighter italic">
                 Thank You for Your Order
               </h1>
               <p className="text-[11px] text-neutral-500 uppercase tracking-[0.2em] leading-relaxed">
-                Your payment was successful. We’ve sent a confirmation email to
-                your registered address.
+                Your payment was successful. A confirmation has been sent to
+                your email.
               </p>
             </div>
+
             <div className="pt-4 space-y-4">
               <p className="text-[10px] uppercase tracking-widest text-neutral-400">
                 Order ID: #{orderId}
               </p>
+
               <Link
                 to="/"
                 className="inline-block bg-black text-white text-[10px] uppercase tracking-[0.3em] px-10 py-4 rounded-full hover:bg-neutral-800 transition-colors"
@@ -154,6 +160,7 @@ export default function PaymentResult() {
           </motion.div>
         )}
 
+        {/* ❌ Failed */}
         {status === "failed" && (
           <motion.div
             key="failed"
@@ -164,15 +171,17 @@ export default function PaymentResult() {
             <div className="flex justify-center">
               <XCircle className="w-20 h-20 text-red-500" strokeWidth={1} />
             </div>
+
             <div className="space-y-3">
               <h1 className="text-2xl md:text-3xl font-light uppercase tracking-tighter">
                 Payment Failed
               </h1>
               <p className="text-[11px] text-neutral-500 uppercase tracking-[0.2em] leading-relaxed">
-                Something went wrong during the transaction. Your bank account
-                has not been charged, or a refund will be initiated.
+                Something went wrong. No amount was charged or refund will be
+                processed.
               </p>
             </div>
+
             <div className="pt-4 flex flex-col gap-3">
               <Link
                 to="/cart"
@@ -180,6 +189,7 @@ export default function PaymentResult() {
               >
                 Return to Cart
               </Link>
+
               <Link
                 to="/"
                 className="text-[10px] uppercase tracking-widest text-neutral-400 underline underline-offset-4"

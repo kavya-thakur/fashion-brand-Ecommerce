@@ -145,8 +145,16 @@ async function getMe(req, res) {
   }
 }
 async function logoutUser(req, res) {
-  res.clearCookie("token");
-  res.status(200).json({ message: "logout user successfully" });
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? "None" : "Lax",
+    path: "/",
+  });
+
+  res.status(200).json({
+    message: "logout user successfully",
+  });
 }
 async function updateAddress(req, res) {
   try {
