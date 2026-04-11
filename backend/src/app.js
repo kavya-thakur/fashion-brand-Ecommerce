@@ -8,9 +8,31 @@ const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const app = express();
 
+// app.use(
+//   cors({
+//     origin: "https://kavyas.vercel.app",
+//     credentials: true,
+//   }),
+// );
+
+const allowedOrigins = [
+  "http://localhost:5173", // ocal
+  "http://127.0.0.1:5173", // sometimes needed
+  "https://kavyas.vercel.app", // production frontend
+];
+
 app.use(
   cors({
-    origin: "https://kavyas.vercel.app",
+    origin: function (origin, callback) {
+      // allow requests with no origin (like Postman)
+      if (!origin) return callback(null, true);
+
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      } else {
+        return callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
   }),
 );

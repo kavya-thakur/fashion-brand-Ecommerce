@@ -1,11 +1,9 @@
-import axios from "axios";
+import API from "./api";
 
-const PRODUCT_URL = "http://localhost:3000/api/products";
-const CART_URL = "http://localhost:3000/api/cart";
-
+// PRODUCTS
 export const getProducts = async (params) => {
   try {
-    const res = await axios.get(PRODUCT_URL, { params });
+    const res = await API.get("/api/products", { params });
     return res.data;
   } catch (error) {
     console.log(error);
@@ -15,7 +13,7 @@ export const getProducts = async (params) => {
 
 export const getSingleProduct = async (id) => {
   try {
-    const res = await axios.get(`${PRODUCT_URL}/${id}`);
+    const res = await API.get(`/api/products/${id}`);
     return res.data;
   } catch (error) {
     console.log(error);
@@ -23,14 +21,11 @@ export const getSingleProduct = async (id) => {
   }
 };
 
+// CART
 export const addToCartAPI = (productId, quantity = 1, size) => {
-  return axios.post(
-    CART_URL,
-    {
-      productId,
-      quantity,
-      size,
-    },
-    { withCredentials: true },
-  );
+  return API.post("/api/cart", {
+    productId,
+    quantity,
+    size,
+  });
 };
