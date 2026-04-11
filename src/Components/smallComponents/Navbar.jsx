@@ -41,7 +41,7 @@ export default function Navbar() {
     }
 
     loadUser();
-  }, [user]);
+  }, []);
   const transparentNavbar = isHome && !scrolled;
   const themeClass = transparentNavbar ? "text-white" : "text-black";
 

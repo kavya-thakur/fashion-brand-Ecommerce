@@ -28,6 +28,7 @@ export default function Login() {
       await fetchCart();
       toast.success("Login Successfully");
       navigate(redirectPath);
+      window.location.reload();
     } catch (err) {
       console.log(err);
       setError(err.response?.data?.message || "Incorrect email or password.");
