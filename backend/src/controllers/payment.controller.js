@@ -118,7 +118,6 @@ const orderModel = require("../models/order.model");
 //     });
 //   }
 // }
-const orderModel = require("../models/order.model");
 
 async function createOrder(req, res) {
   try {
