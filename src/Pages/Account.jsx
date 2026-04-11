@@ -2,9 +2,9 @@ import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { User, LogOut, Package, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
-import axios from "axios";
 import toast from "react-hot-toast";
 import { useCart } from "../Context/CartContext";
+import API from "../services/api"; // ✅ use this
 
 export default function Account() {
   const { dispatch } = useCart();
@@ -15,30 +15,33 @@ export default function Account() {
   useEffect(() => {
     async function fetchUser() {
       try {
-        const res = await axios.get("http://localhost:3000/api/auth/me", {
-          withCredentials: true,
-        });
+        const res = await API.get("/api/auth/me");
         setUser(res.data.user);
-      } catch (err) {
-        navigate("/login");
+      } catch {
+        setUser(null);
       } finally {
         setLoading(false);
       }
     }
+
     fetchUser();
-  }, [navigate]);
+  }, []);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate("/login");
+    }
+  }, [loading, user, navigate]);
 
   const handleLogout = async () => {
     try {
-      await axios.post(
-        "http://localhost:3000/api/auth/logout",
-        {},
-        { withCredentials: true },
-      );
+      await API.post("/api/auth/logout");
+
       dispatch({ type: "CLEAR" });
       toast.success("Logged out successfully");
+
       navigate("/login");
-    } catch (err) {
+    } catch {
       toast.error("Failed to logout");
     }
   };
@@ -47,7 +50,6 @@ export default function Account() {
 
   return (
     <div className="max-w-3xl mx-auto px-6 py-12">
-      {/* Header */}
       <motion.header
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -62,7 +64,6 @@ export default function Account() {
       </motion.header>
 
       <div className="space-y-6">
-        {/* Profile Card */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -90,16 +91,16 @@ export default function Account() {
           </motion.button>
         </motion.div>
 
-        {/* Navigation Section */}
         <div className="grid gap-4">
           <h2 className="text-xs font-bold uppercase tracking-widest text-neutral-400 ml-1">
             Shopping
           </h2>
+
           <Link to="/orders">
             <motion.div
-              whileHover={{ scale: 1.01, borderColor: "rgba(0,0,0,0.1)" }}
+              whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.99 }}
-              className="group flex items-center justify-between p-5 rounded-2xl border border-neutral-200 bg-white shadow-sm transition-all"
+              className="group flex items-center justify-between p-5 rounded-2xl border border-neutral-200 bg-white shadow-sm"
             >
               <div className="flex items-center gap-4">
                 <div className="w-11 h-11 rounded-xl bg-neutral-50 flex items-center justify-center group-hover:bg-black group-hover:text-white transition-colors">
@@ -123,7 +124,6 @@ export default function Account() {
   );
 }
 
-// Clean Loading State
 export function AccountSkeleton() {
   return (
     <div className="max-w-3xl mx-auto px-6 py-12 animate-pulse">
