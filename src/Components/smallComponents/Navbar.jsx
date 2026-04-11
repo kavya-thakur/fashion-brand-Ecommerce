@@ -1,6 +1,12 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Search, CircleUser, ShoppingCart, X } from "lucide-react";
+import {
+  Search,
+  CircleUser,
+  ShoppingCart,
+  X,
+  LayoutDashboard,
+} from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import SearchOverlay from "./SearchOverlay";
 import { useCart } from "../../Context/CartContext";
@@ -17,19 +23,15 @@ export default function Navbar() {
   const { cart } = useCart();
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > window.innerHeight * 0.25);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
   }, [open]);
+
   useEffect(() => {
     async function loadUser() {
       try {
@@ -39,109 +41,104 @@ export default function Navbar() {
         setUser(null);
       }
     }
-
     loadUser();
   }, []);
+
   const transparentNavbar = isHome && !scrolled;
   const themeClass = transparentNavbar ? "text-white" : "text-black";
 
   return (
     <>
       <header
-        className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ease-in-out
-        ${transparentNavbar ? "bg-transparent" : "bg-white/80 backdrop-blur-lg shadow-sm"}`}
+        className={`fixed top-0 left-0 w-full z-[100] transition-all duration-500 
+        ${transparentNavbar ? "bg-transparent" : "bg-white/40 backdrop-blur-md shadow-sm"}`}
       >
-        <div
-          className={`max-w-7xl mx-auto px-4 py-4 flex items-center justify-between relative border-b transition-colors duration-500
-          ${transparentNavbar ? "border-white/10" : "border-neutral-100"}`}
-        >
-          {/* LEFT: Links with animated underline */}
-          <nav className="hidden md:flex gap-8 text-[11px] font-medium uppercase tracking-[0.2em]">
-            {["Women", "Men"].map((item) => (
-              <Link
-                key={item}
-                to={`/${item.toLowerCase()}`}
-                className={`relative group transition-opacity hover:opacity-70 ${themeClass}`}
-              >
-                {item}
-                <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-current transition-all duration-300 group-hover:w-full" />
-              </Link>
-            ))}
-          </nav>
+        {/* Main Nav Container: Using Grid to ensure perfect centering */}
+        <div className="max-w-7xl mx-auto px-4 md:px-8 h-16 md:h-20 grid grid-cols-3 items-center">
+          {/* LEFT SECTION */}
+          <div className="flex items-center justify-start">
+            {/* Desktop Links */}
+            <nav className="hidden md:flex gap-6 text-xs font-medium uppercase tracking-[0.2em]">
+              {["Women", "Men"].map((item) => (
+                <Link
+                  key={item}
+                  to={`/${item.toLowerCase()}`}
+                  className={`hover:opacity-50 transition-opacity ${themeClass}`}
+                >
+                  {item}
+                </Link>
+              ))}
+            </nav>
 
-          {/* MOBILE HAMBURGER */}
-          <button
-            className="md:hidden relative z-[60] w-8 h-8 flex flex-col justify-center items-center"
-            onClick={() => setOpen((v) => !v)}
-          >
-            <motion.span
-              animate={open ? { rotate: 45, y: 1 } : { rotate: 0, y: -4 }}
-              className={`absolute w-5 h-[1.5px] transition-colors ${open ? "bg-black" : transparentNavbar ? "bg-white" : "bg-black"}`}
-            />
-            <motion.span
-              animate={open ? { rotate: -45, y: 1 } : { rotate: 0, y: 4 }}
-              className={`absolute w-5 h-[1.5px] transition-colors ${open ? "bg-black" : transparentNavbar ? "bg-white" : "bg-black"}`}
-            />
-          </button>
+            {/* Mobile Hamburger */}
+            <button
+              className="md:hidden flex items-center justify-center p-2 -ml-2 w-10 h-10 transition-transform active:scale-90 z-[110]"
+              onClick={() => setOpen(true)}
+              aria-label="Menu"
+            >
+              <div className="flex flex-col gap-1.5 items-center">
+                <span
+                  className={`block w-6 h-[1.5px] transition-colors duration-300 ${
+                    transparentNavbar ? "bg-white" : "bg-black"
+                  }`}
+                />
+                <span
+                  className={`block w-6 h-[1.5px] transition-colors duration-300 ${
+                    transparentNavbar ? "bg-white" : "bg-black"
+                  }`}
+                />
+              </div>
+            </button>
+          </div>
 
-          <Link
-            to="/"
-            className={`absolute left-1/2 -translate-x-1/2 font-bold text-lg tracking-[0.4em] transition-colors duration-500 ${themeClass}`}
-          >
-            <h1>KAVYASS</h1>
-          </Link>
+          {/* CENTER SECTION: LOGO */}
+          <div className="flex justify-center">
+            <Link
+              to="/"
+              className={`font-black text-lg md:text-2xl tracking-[0.4em] transition-colors ${themeClass}`}
+            >
+              <h3> KAVYASS</h3>
+            </Link>
+          </div>
 
-          {/* RIGHT: Icons with hover lift */}
-          <div className={`flex gap-3 items-center ${themeClass}`}>
-            <motion.button
-              whileHover={{ y: -2 }}
+          {/* RIGHT SECTION: ICONS */}
+          <div className="flex items-center justify-end gap-2 md:gap-5">
+            <button
               onClick={() => setSearchOpen(true)}
-              className="hover:opacity-60 transition-opacity"
+              className={`p-2 hover:opacity-50 transition-opacity cursor-pointer ${themeClass}`}
             >
               <Search size={20} strokeWidth={1.5} />
-            </motion.button>
+            </button>
 
-            {searchOpen && (
-              <SearchOverlay onClose={() => setSearchOpen(false)} />
-            )}
+            <Link
+              to="/account"
+              className={`hidden sm:block p-2 hover:opacity-50 transition-opacity ${themeClass}`}
+            >
+              <CircleUser size={20} strokeWidth={1.5} />
+            </Link>
 
-            <motion.div whileHover={{ y: -2 }}>
-              <Link
-                to="/account"
-                className="hover:opacity-60 transition-opacity"
-              >
-                <CircleUser size={20} strokeWidth={1.5} />
-              </Link>
-            </motion.div>
+            <Link
+              to="/cart"
+              className={`relative p-2 hover:opacity-50 transition-opacity ${themeClass}`}
+            >
+              <ShoppingCart size={20} strokeWidth={1.5} />
+              {cart.length > 0 && (
+                <span
+                  className={`absolute top-1 right-0 w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center border
+                  ${transparentNavbar ? "bg-white text-black border-transparent" : "bg-black text-white border-white"}`}
+                >
+                  {cart.length}
+                </span>
+              )}
+            </Link>
 
-            <motion.div whileHover={{ y: -2 }}>
-              <Link
-                to="/cart"
-                className="relative inline-flex items-center justify-center p-1 hover:opacity-60 transition-opacity"
-              >
-                <ShoppingCart size={22} strokeWidth={1.5} />{" "}
-                {/* Slightly larger icon for mobile touch */}
-                <AnimatePresence>
-                  {cart.length > 0 && (
-                    <motion.span
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      exit={{ scale: 0 }}
-                      // Using translate classes for perfect centering regardless of icon size
-                      className="absolute top-0 right-0 transform translate-x-1/2 -translate-y-1/2 
-                     bg-black text-white dark:bg-white dark:text-black
-                     text-[9px] font-bold w-4 h-4 flex items-center justify-center 
-                     rounded-full z-10 border border-white dark:border-black"
-                    >
-                      {cart.length}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </Link>
-            </motion.div>
+            {/* Admin Dashboard Pill */}
             {user?.role === "admin" && (
-              <Link to="/admin/orders">
-                <button className="px-4 py-2 bg-black text-white text-xs uppercase tracking-widest rounded">
+              <Link to="/admin/orders" className="hidden lg:block ml-2">
+                <button
+                  className={`px-3 py-2 rounded-full text-[11px] font-bold uppercase tracking-wider border transition-all
+                  ${transparentNavbar ? "border-white/30 text-white hover:bg-white hover:text-black" : "border-black text-black hover:bg-black hover:text-white"}`}
+                >
                   Dashboard
                 </button>
               </Link>
@@ -150,60 +147,66 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* ================= MOBILE OVERLAY ================= */}
+      {/* MOBILE FULL-SCREEN MENU */}
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ x: "-100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "-100%" }}
-            transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed inset-0 z-[1001] bg-white md:hidden flex flex-col p-6"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[1000] bg-white flex flex-col"
           >
-            <div className="flex justify-end w-full">
-              <button
-                onClick={() => setOpen(false)}
-                className="p-2 cursor-pointer hover:bg-neutral-100 rounded-full transition-colors active:scale-90"
-                aria-label="Close menu"
-              >
-                <X size={30} strokeWidth={1.5} className="text-black" />
+            {/* Mobile Menu Header */}
+            <div className="h-16 flex items-center justify-between px-6 border-b border-gray-50">
+              <span className="text-xs font-black tracking-widest text-gray-400 uppercase">
+                Menu
+              </span>
+              <button onClick={() => setOpen(false)} className="p-2">
+                <X size={24} className="text-black" />
               </button>
             </div>
 
-            <div className="flex-1 flex flex-col justify-center px-4">
-              <nav className="flex flex-col gap-8 text-4xl font-light uppercase tracking-tighter text-black">
-                {["Women", "Men", "Account", "Cart"].map((label, i) => (
-                  <motion.div
-                    key={label}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.1 }}
+            {/* Mobile Menu Links */}
+            <nav className="flex-1 flex flex-col justify-center px-10 gap-8">
+              {["Women", "Men", "Account", "Cart"].map((label, i) => (
+                <motion.div
+                  key={label}
+                  initial={{ x: -20, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  transition={{ delay: i * 0.1 }}
+                >
+                  <Link
+                    to={`/${label.toLowerCase()}`}
+                    onClick={() => setOpen(false)}
+                    className="text-4xl font-bold uppercase tracking-tighter text-black hover:text-gray-400 transition-colors"
                   >
-                    <Link
-                      to={`/${label.toLowerCase()}`}
-                      onClick={() => setOpen(false)}
-                      className="block cursor-pointer hover:text-neutral-500 transition-colors active:translate-x-2 duration-300"
-                    >
-                      {label}
-                    </Link>
-                  </motion.div>
-                ))}
-              </nav>
-            </div>
+                    {label}
+                  </Link>
+                </motion.div>
+              ))}
 
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
-              className="pt-10 border-t border-neutral-100"
-            >
-              <p className="text-[10px] uppercase tracking-[0.3em] text-neutral-400">
+              {user?.role === "admin" && (
+                <Link
+                  to="/admin/orders"
+                  onClick={() => setOpen(false)}
+                  className="mt-4 flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-blue-600"
+                >
+                  <LayoutDashboard size={18} /> Admin Dashboard
+                </Link>
+              )}
+            </nav>
+
+            <div className="p-10 border-t border-gray-50">
+              <p className="text-[10px] font-bold text-gray-300 tracking-[0.3em] uppercase">
                 © KAVYASS 2026
               </p>
-            </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* SEARCH OVERLAY */}
+      {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
     </>
   );
 }
