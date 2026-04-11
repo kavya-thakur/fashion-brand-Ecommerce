@@ -41,6 +41,7 @@ export default function Account() {
       toast.success("Logged out successfully");
 
       navigate("/login");
+      window.location.reload();
     } catch {
       toast.error("Failed to logout");
     }
