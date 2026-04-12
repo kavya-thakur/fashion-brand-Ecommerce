@@ -22,14 +22,21 @@ export default function Login() {
     setError("");
 
     try {
-      await API.post("/api/auth/login", {
+      const loginRes = await API.post("/api/auth/login", {
         email,
         password,
       });
-      localStorage.setItem("token", loginRes.data.token);
-      const res = await API.get("/api/auth/me");
 
-      setUser(res.data.user);
+      localStorage.setItem("token", loginRes.data.token);
+
+      setUser(loginRes.data.user);
+
+      try {
+        const res = await API.get("/api/auth/me");
+        setUser(res.data.user);
+      } catch (e) {
+        console.warn("me failed, using login user");
+      }
 
       await fetchCart();
 
@@ -38,7 +45,8 @@ export default function Login() {
       navigate(redirectPath);
     } catch (err) {
       console.log(err);
-      setError(err.response?.data?.message || "Incorrect email or password.");
+
+      setError(err.response?.data?.message || "Login failed");
     }
   };
   return (
