@@ -1,22 +1,9 @@
 const cartModel = require("../models/cart.model");
-const jwt = require("jsonwebtoken");
 
 async function addToCart(req, res) {
   try {
-    console.log("BODY:", req.body);
-    const token = req.cookies.token;
-
-    if (!token) {
-      return res.status(401).json({
-        message: "Unauthorized user",
-      });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const userId = decoded.id;
-
     const { productId, quantity = 1, size } = req.body;
-
+    const userId = req.user.id;
     if (!productId || !size) {
       return res.status(400).json({
         message: "Product ID and size are required",
@@ -61,12 +48,7 @@ async function addToCart(req, res) {
 }
 async function fetchCart(req, res) {
   try {
-    const token = req.cookies.token;
-    if (!token) {
-      return res.status(401).json({ message: "unauthorized user" });
-    }
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const userId = decoded.id;
+    const userId = req.user.id;
     const cart = await cartModel
       .findOne({ user: userId })
       .populate("items.product");
@@ -81,17 +63,7 @@ async function fetchCart(req, res) {
 }
 async function updateCart(req, res) {
   try {
-    const token = req.cookies.token;
-
-    if (!token) {
-      return res.status(401).json({
-        message: "Unauthorized user",
-      });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const userId = decoded.id;
-
+    const userId = req.user.id;
     const { id } = req.params;
     const { quantity, size } = req.body;
 
@@ -123,7 +95,6 @@ async function updateCart(req, res) {
 
     await cart.save();
 
-    // 🔥 THIS IS THE FIX
     const updatedCart = await cartModel
       .findOne({ user: userId })
       .populate("items.product");
@@ -141,17 +112,7 @@ async function updateCart(req, res) {
 }
 async function deleteCartItem(req, res) {
   try {
-    const token = req.cookies.token;
-
-    if (!token) {
-      return res.status(401).json({
-        message: "Unauthorized user",
-      });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const userId = decoded.id;
-
+    const userId = req.user.id;
     const { id } = req.params;
     const { size } = req.body;
 
@@ -169,7 +130,7 @@ async function deleteCartItem(req, res) {
         $pull: {
           items: {
             product: id,
-            size: size, // ✅ important
+            size: size,
           },
         },
       },
@@ -199,24 +160,9 @@ async function deleteCartItem(req, res) {
 }
 async function clearCart(req, res) {
   try {
-    const token = req.cookies?.token;
+    const userId = req.user.id;
 
-    if (!token) {
-      return res.status(401).json({
-        message: "Unauthorized - No token",
-      });
-    }
-
-    let decoded;
-    try {
-      decoded = jwt.verify(token, process.env.JWT_SECRET);
-    } catch {
-      return res.status(401).json({
-        message: "Invalid token",
-      });
-    }
-
-    const cart = await cartModel.findOne({ user: decoded.id });
+    const cart = await cartModel.findOne({ user: userId });
 
     if (!cart) {
       return res.status(200).json({
@@ -231,7 +177,7 @@ async function clearCart(req, res) {
       message: "Cart cleared successfully",
     });
   } catch (err) {
-    console.error("❌ Clear Cart Error:", err); // 🔥 THIS WILL SHOW REAL ISSUE
+    console.error("❌ Clear Cart Error:", err);
 
     res.status(500).json({
       message: "Failed to clear cart",
