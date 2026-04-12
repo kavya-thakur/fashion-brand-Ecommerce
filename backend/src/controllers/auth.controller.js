@@ -111,7 +111,7 @@ async function loginUser(req, res) {
 
 async function getMe(req, res) {
   try {
-    const user = await userModel.findById(decoded.id).select("-password");
+    const user = await userModel.findById(req.user.id).select("-password");
 
     if (!user) {
       return res.status(404).json({
@@ -131,8 +131,8 @@ async function getMe(req, res) {
   } catch (error) {
     console.log(error);
 
-    res.status(401).json({
-      message: "Invalid token",
+    res.status(500).json({
+      message: "Something went wrong",
     });
   }
 }
