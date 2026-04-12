@@ -5,17 +5,18 @@ import toast from "react-hot-toast";
 import { useCart } from "../Context/CartContext";
 import { useAuth } from "../Context/AuthContext";
 import API from "../services/api";
+import { useEffect } from "react";
 
 export default function Account() {
   const { dispatch } = useCart();
-  const { user, loading, setUser } = useAuth(); // ✅ single source
+  const { user, loading, setUser } = useAuth();
   const navigate = useNavigate();
 
-  // ✅ handle redirect properly
-  if (!loading && !user) {
-    navigate("/login");
-    return null;
-  }
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate("/login");
+    }
+  }, [user, loading, navigate]);
 
   const handleLogout = async () => {
     try {
@@ -23,7 +24,7 @@ export default function Account() {
 
       dispatch({ type: "CLEAR" });
 
-      setUser(null); // 🔥 updates entire app instantly
+      setUser(null);
 
       toast.success("Logged out successfully");
 

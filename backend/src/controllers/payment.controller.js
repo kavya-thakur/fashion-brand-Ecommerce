@@ -4,121 +4,6 @@ const fetch = (...args) =>
 const orderModel = require("../models/order.model");
 
 /*  CREATE ORDER  */
-
-// async function createOrder(req, res) {
-//   console.log("BODY:", req.body);
-//   try {
-//     const { amount, orderId, customer, metadata } = req.body;
-
-//     // ✅ FIXED VALIDATION
-//     if (amount === undefined || !orderId || !customer || !metadata) {
-//       return res.status(400).json({
-//         error: "Missing required fields",
-//       });
-//     }
-
-//     if (!customer.email) {
-//       return res.status(400).json({
-//         error: "Email required",
-//       });
-//     }
-
-//     if (!customer.phone || customer.phone.length < 10) {
-//       return res.status(400).json({
-//         error: "Valid phone required",
-//       });
-//     }
-
-//     if (!metadata.items || metadata.items.length === 0) {
-//       return res.status(400).json({
-//         error: "Cart is empty",
-//       });
-//     }
-
-//     const cleanPhone = String(customer.phone).replace(/\D/g, "").slice(-10);
-
-//     const items = metadata.items.map((i) => {
-//       if (!i.product) throw new Error("Invalid product");
-
-//       return {
-//         product: typeof i.product === "object" ? i.product._id : i.product,
-//         quantity: i.quantity || 1,
-//       };
-//     });
-
-//     await orderModel.create({
-//       orderId: String(orderId),
-//       user: metadata?.userId,
-//       items,
-//       customer: {
-//         name: metadata?.customerName,
-//         email: customer.email,
-//         phone: cleanPhone,
-//         address: metadata?.address,
-//       },
-//       pricing: {
-//         total: Number(amount),
-//         shipping: Number(metadata?.shipping || 0),
-//         subtotal: Number(metadata?.subtotal || 0),
-//       },
-//       status: "pending",
-//     });
-//     const safeAmount = Number(amount);
-
-//     if (!safeAmount || safeAmount <= 0) {
-//       return res.status(400).json({
-//         error: "Invalid order amount",
-//       });
-//     }
-
-//     const response = await fetch("https://sandbox.cashfree.com/pg/orders", {
-//       method: "POST",
-//       headers: {
-//         "Content-Type": "application/json",
-//         "x-client-id": process.env.CASHFREE_CLIENT_ID,
-//         "x-client-secret": process.env.CASHFREE_CLIENT_SECRET,
-//         "x-api-version": "2022-09-01",
-//       },
-//       body: JSON.stringify({
-//         order_id: String(orderId),
-//         order_amount: safeAmount, // ✅ FIXED
-//         order_currency: "INR",
-
-//         customer_details: {
-//           customer_id: String(customer.id || "guest"),
-//           customer_email: customer.email,
-//           customer_phone: cleanPhone,
-//         },
-
-//         order_meta: {
-//           return_url: `http://localhost:5173/payment-result?order_id=${orderId}`,
-//           notify_url: "http://localhost:3000/api/payment/webhook",
-//         },
-//       }),
-//     });
-
-//     const data = await response.json();
-
-//     if (!response.ok) {
-//       console.error("❌ Cashfree Error:", data);
-//       return res.status(500).json({
-//         error: data.message || "Cashfree failed",
-//       });
-//     }
-
-//     // ✅ THIS IS IMPORTANT
-//     return res.json(data);
-
-//     res.json({ success: true });
-//   } catch (err) {
-//     console.error("❌ FULL ERROR:", err);
-
-//     res.status(500).json({
-//       error: err.message || "Server error",
-//     });
-//   }
-// }
-
 async function createOrder(req, res) {
   try {
     const { amount, orderId, customer, metadata } = req.body;
@@ -159,7 +44,7 @@ async function createOrder(req, res) {
       quantity: i.quantity || 1,
     }));
 
-    //  CREATE PAYMENT ORDER (Cashfree)
+    //  CREATE PAYMENT ORDER
     const response = await fetch("https://sandbox.cashfree.com/pg/orders", {
       method: "POST",
       headers: {
@@ -198,7 +83,7 @@ async function createOrder(req, res) {
     // SAVE ORDER ONLY AFTER SUCCESS
     await orderModel.create({
       orderId: String(orderId),
-      user: metadata?.userId,
+      user: req.user?.id,
       items,
       customer: {
         name: metadata?.customerName,
@@ -223,7 +108,6 @@ async function createOrder(req, res) {
   }
 }
 
-module.exports = { createOrder };
 /*  VERIFY PAYMENT  */
 const verifyPayment = async (req, res) => {
   try {
@@ -239,7 +123,6 @@ const verifyPayment = async (req, res) => {
       return res.json({ status: "failed", order_id: orderId });
     }
 
-    // 🔁 Check Cashfree
     const response = await fetch(
       `https://sandbox.cashfree.com/pg/orders/${orderId}`,
       {
@@ -278,7 +161,7 @@ const verifyPayment = async (req, res) => {
 /*  WEBHOOK  */
 const cashfreeWebhook = async (req, res) => {
   try {
-    const event = req.body;
+    const event = JSON.parse(req.body.toString());
 
     const orderData = event?.data?.order;
     const paymentData = event?.data?.payment;
