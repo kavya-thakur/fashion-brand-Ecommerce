@@ -33,6 +33,12 @@ app.use(
 app.use("/api/payment/webhook", express.raw({ type: "application/json" }));
 app.use(express.json());
 app.use(cookieParser());
+
+app.get("/debug-cookie", (req, res) => {
+  console.log("Cookies:", req.cookies);
+  res.json(req.cookies);
+});
+
 app.use("/api/products", productRoute);
 app.use("/api/auth", authRoute);
 app.use("/api/cart", cartRoute);
