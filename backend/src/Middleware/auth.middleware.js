@@ -2,8 +2,19 @@ const jwt = require("jsonwebtoken");
 
 function protect(req, res, next) {
   try {
-    // const token = req.cookies.token;
-    const token = req.cookies.token || req.headers.authorization?.split(" ")[1];
+    let token;
+
+    if (req.cookies?.token) {
+      token = req.cookies.token;
+    }
+
+    if (!token && req.headers.authorization) {
+      const parts = req.headers.authorization.split(" ");
+
+      if (parts.length === 2 && parts[0] === "Bearer") {
+        token = parts[1];
+      }
+    }
 
     if (!token) {
       return res.status(401).json({ message: "Unauthorized" });
@@ -11,19 +22,13 @@ function protect(req, res, next) {
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    req.user = decoded; // contains id + role
+    req.user = decoded;
 
     next();
   } catch (err) {
-    res.status(401).json({ message: "Invalid token" });
+    console.error("Auth error:", err.message);
+    return res.status(401).json({ message: "Invalid token" });
   }
 }
 
-function isAdmin(req, res, next) {
-  if (req.user.role !== "admin") {
-    return res.status(403).json({ message: "Admin access only" });
-  }
-  next();
-}
-
-module.exports = { protect, isAdmin };
+module.exports = { protect };
