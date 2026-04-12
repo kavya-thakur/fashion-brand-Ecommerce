@@ -32,8 +32,8 @@ async function registerUser(req, res) {
     );
     res.cookie("token", token, {
       httpOnly: true,
-      secure: isProd,
-      sameSite: isProd ? "None" : "Lax",
+      secure: true, // 🔥 FORCE TRUE
+      sameSite: "None", // 🔥 EXACT (capital N)
       path: "/",
     });
     res.status(201).json({ message: "user is created successfully", user });
@@ -88,8 +88,8 @@ async function loginUser(req, res) {
 
     res.cookie("token", token, {
       httpOnly: true,
-      secure: isProd,
-      sameSite: isProd ? "None" : "Lax",
+      secure: true, // 🔥 FORCE TRUE
+      sameSite: "None", // 🔥 EXACT (capital N)
       path: "/",
     });
 
