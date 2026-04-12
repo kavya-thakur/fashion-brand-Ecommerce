@@ -9,10 +9,10 @@ function protect(req, res, next) {
     }
 
     if (!token && req.headers.authorization) {
-      const parts = req.headers.authorization.split(" ");
+      const authHeader = req.headers.authorization;
 
-      if (parts.length === 2 && parts[0] === "Bearer") {
-        token = parts[1];
+      if (authHeader.startsWith("Bearer ")) {
+        token = authHeader.split(" ")[1];
       }
     }
 
@@ -31,4 +31,11 @@ function protect(req, res, next) {
   }
 }
 
-module.exports = { protect };
+function isAdmin(req, res, next) {
+  if (req.user.role !== "admin") {
+    return res.status(403).json({ message: "Admin access only" });
+  }
+  next();
+}
+
+module.exports = { protect, isAdmin };
