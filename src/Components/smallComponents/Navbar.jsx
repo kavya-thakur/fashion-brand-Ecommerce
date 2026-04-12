@@ -41,7 +41,7 @@ export default function Navbar() {
         className={`fixed top-0 left-0 w-full z-[100] transition-all duration-500 
         ${transparentNavbar ? "bg-transparent" : "bg-white/40 backdrop-blur-md shadow-sm"}`}
       >
-        {/* Main Nav Container: Using Grid to ensure perfect centering */}
+        {/* Main */}
         <div className="max-w-7xl mx-auto px-4 md:px-8 h-16 md:h-20 grid grid-cols-3 items-center">
           {/* LEFT SECTION */}
           <div className="flex items-center justify-start">
@@ -112,7 +112,7 @@ export default function Navbar() {
               <ShoppingCart size={20} strokeWidth={1.5} />
               {cart.length > 0 && (
                 <span
-                  className={`absolute top-1 right-0 w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center border
+                  className={`absolute -top-1 right-0 w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center border
                   ${transparentNavbar ? "bg-white text-black border-transparent" : "bg-black text-white border-white"}`}
                 >
                   {cart.length}
