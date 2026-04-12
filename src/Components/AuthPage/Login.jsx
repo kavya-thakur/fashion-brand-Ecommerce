@@ -26,7 +26,7 @@ export default function Login() {
         email,
         password,
       });
-
+      localStorage.setItem("token", loginRes.data.token);
       const res = await API.get("/api/auth/me");
 
       setUser(res.data.user);
