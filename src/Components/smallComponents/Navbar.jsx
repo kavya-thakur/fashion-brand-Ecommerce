@@ -79,7 +79,7 @@ export default function Navbar() {
             </button>
           </div>
 
-          {/* CENTER SECTION: LOGO */}
+          {/* LOGO */}
           <div className="flex justify-center">
             <Link
               to="/"

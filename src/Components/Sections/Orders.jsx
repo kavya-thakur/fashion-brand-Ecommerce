@@ -10,6 +10,17 @@ export default function Orders() {
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const statusMap = {
+    processing: "Order Confirmed",
+    delivered: "Delivered",
+    cancelled: "Cancelled",
+  };
+
+  const statusStyle = {
+    processing: "text-yellow-500 bg-yellow-50",
+    delivered: "text-green-600 bg-green-50",
+    cancelled: "text-red-500 bg-red-50",
+  };
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -45,7 +56,7 @@ export default function Orders() {
 
   return (
     <>
-      <div className="max-w-6xl mx-auto px-6 py-10">
+      <div className="max-w-7xl mx-auto px-6 py-10">
         <motion.button
           initial={{ opacity: 0, x: -10 }}
           animate={{ opacity: 1, x: 0 }}
@@ -69,19 +80,36 @@ export default function Orders() {
               className="rounded-2xl border border-gray-200 bg-white overflow-hidden shadow-sm hover:shadow-md transition-shadow"
             >
               {/* Header */}
-              <div className="bg-gray-50/50 px-6 py-4 flex justify-between items-center border-b border-gray-100">
-                <div>
-                  <p className="text-[10px] text-gray-400 uppercase tracking-widest font-bold">
-                    Order ID
-                  </p>
-                  <p className="text-sm font-mono text-gray-700">
-                    {order.orderId}
-                  </p>
+              <div className="bg-gray-50/50 px-6 py-4 border-b border-gray-100">
+                {/* TOP ROW */}
+                <div className="flex justify-between items-start gap-4">
+                  <div className="min-w-0">
+                    <p className="text-[10px] text-gray-400 uppercase tracking-widest font-bold">
+                      Order ID
+                    </p>
+
+                    <p className="text-sm font-mono text-gray-700 break-all">
+                      {order.orderId}
+                    </p>
+                  </div>
+
+                  {/* STATUS BADGE */}
+                  <span
+                    className={`shrink-0 px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold border uppercase whitespace-nowrap ${
+                      statusStyle[order.orderStatus] ||
+                      "bg-gray-100 text-gray-600 border-gray-200"
+                    }`}
+                  >
+                    {statusMap[order.orderStatus] || order.orderStatus}
+                  </span>
                 </div>
 
-                <span className="px-3 py-1 rounded-full text-xs font-bold border uppercase bg-emerald-50 text-emerald-700 border-emerald-100">
-                  {order.status}
-                </span>
+                {/* 🔥 MESSAGE BELOW (NOT IN FLEX ROW) */}
+                {order.orderStatus === "processing" && (
+                  <p className="text-[11px] text-gray-500 mt-2">
+                    Payment successful • Preparing your order
+                  </p>
+                )}
               </div>
 
               {/* Items */}

@@ -1,6 +1,6 @@
 const orderModel = require("../models/order.model");
 
-/* ================= USER ================= */
+/* USER */
 async function getUserOrders(req, res) {
   try {
     if (!req.user?.id) {
@@ -19,7 +19,7 @@ async function getUserOrders(req, res) {
   }
 }
 
-/* ================= ADMIN ================= */
+/* ADMIN */
 async function getAllOrders(req, res) {
   try {
     if (req.user?.role !== "admin") {
@@ -38,33 +38,24 @@ async function getAllOrders(req, res) {
   }
 }
 
-/* ================= UPDATE STATUS ================= */
+/* UPDATE STATUS */
 async function updateOrderStatus(req, res) {
   try {
     if (req.user?.role !== "admin") {
       return res.status(403).json({ message: "Forbidden" });
     }
 
-    const { status } = req.body;
+    const { orderStatus } = req.body;
 
-    const allowedStatuses = [
-      "pending",
-      "processing",
-      "shipped",
-      "delivered",
-      "cancelled",
-      "paid",
-    ];
+    const allowedStatuses = ["processing", "delivered", "cancelled"];
 
-    if (!allowedStatuses.includes(status)) {
+    if (!allowedStatuses.includes(orderStatus)) {
       return res.status(400).json({ message: "Invalid status" });
     }
 
-    const order = await orderModel.findByIdAndUpdate(
-      req.params.id,
-      { status },
-      { new: true },
-    );
+    const order = await orderModel
+      .findByIdAndUpdate(req.params.id, { orderStatus }, { new: true })
+      .populate("items.product", "title price image");
 
     if (!order) {
       return res.status(404).json({ message: "Order not found" });
@@ -76,7 +67,6 @@ async function updateOrderStatus(req, res) {
     res.status(500).json({ message: "Failed to update status" });
   }
 }
-
 module.exports = {
   getUserOrders,
   getAllOrders,

@@ -29,17 +29,14 @@ const orderSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: [
-        "pending",
-        "pending_payment",
-        "paid",
-        "processing",
-        "shipped",
-        "delivered",
-        "cancelled",
-        "failed",
-      ],
-      default: "pending_payment",
+      enum: ["pending", "paid", "failed"],
+      default: "pending",
+    },
+
+    orderStatus: {
+      type: String,
+      enum: ["processing", "delivered", "cancelled"],
+      default: "processing",
     },
     paymentId: String,
   },
