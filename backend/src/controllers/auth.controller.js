@@ -2,6 +2,7 @@ const userModel = require("../models/user.model");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 const isProd = process.env.NODE_ENV === "production";
+
 async function registerUser(req, res) {
   const { username, email, password, role = "user" } = req.body;
   try {
@@ -110,16 +111,6 @@ async function loginUser(req, res) {
 
 async function getMe(req, res) {
   try {
-    const token = req.cookies.token;
-
-    if (!token) {
-      return res.status(401).json({
-        message: "Unauthorized",
-      });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
     const user = await userModel.findById(decoded.id).select("-password");
 
     if (!user) {
@@ -132,8 +123,9 @@ async function getMe(req, res) {
       user: {
         id: user._id,
         email: user.email,
-        name: user.name,
+        name: user.username,
         role: user.role,
+        address: user.address,
       },
     });
   } catch (error) {
@@ -158,21 +150,11 @@ async function logoutUser(req, res) {
 }
 async function updateAddress(req, res) {
   try {
-    const token = req.cookies.token;
-
-    if (!token) {
-      return res.status(401).json({
-        message: "Unauthorized",
-      });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
     const { first, last, phone, street, city, zip } = req.body;
 
     const user = await userModel
       .findByIdAndUpdate(
-        decoded.id,
+        req.user.id,
         {
           address: { first, last, phone, street, city, zip },
         },
@@ -185,7 +167,6 @@ async function updateAddress(req, res) {
       user,
     });
   } catch (error) {
-    console.log(error);
     res.status(500).json({
       message: "Something went wrong",
     });
