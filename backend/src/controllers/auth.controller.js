@@ -36,7 +36,9 @@ async function registerUser(req, res) {
       sameSite: "None", // 🔥 EXACT (capital N)
       path: "/",
     });
-    res.status(201).json({ message: "user is created successfully", user });
+    res
+      .status(201)
+      .json({ message: "user is created successfully", user, token });
   } catch (error) {
     console.log(error);
 
@@ -93,7 +95,9 @@ async function loginUser(req, res) {
       path: "/",
     });
 
-    res.status(200).json({ message: "user is logged in successfully", user });
+    res
+      .status(200)
+      .json({ message: "user is logged in successfully", user, token });
   } catch (error) {
     console.log(error);
 
