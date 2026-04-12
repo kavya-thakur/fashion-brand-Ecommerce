@@ -7,16 +7,10 @@ const orderRoute = require("./routes/order.route");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const app = express();
-
-// app.use(
-//   cors({
-//     origin: "https://kavyas.vercel.app",
-//     credentials: true,
-//   }),
-// );
+app.set("trust proxy", 1);
 
 const allowedOrigins = [
-  "http://localhost:5173", // ocal
+  "http://localhost:5173", // local
   "http://127.0.0.1:5173", // sometimes needed
   "https://kavyas.vercel.app", // production frontend
 ];
@@ -24,7 +18,6 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: function (origin, callback) {
-      // allow requests with no origin (like Postman)
       if (!origin) return callback(null, true);
 
       if (allowedOrigins.includes(origin)) {
