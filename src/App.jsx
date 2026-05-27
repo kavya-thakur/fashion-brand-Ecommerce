@@ -16,6 +16,9 @@ import Navbar from "./Components/smallComponents/Navbar";
 import Dashboard from "./Components/Dashboard/Dashboard";
 import ScrollToTop from "./ScrollToTop";
 import { Toaster } from "react-hot-toast";
+import Terms from "./Pages/legal/Terms";
+import PrivacyPolicy from "./Pages/legal/Privacy.jsx";
+import CookiePolicy from "./Pages/legal/Cookie.jsx";
 
 const Layout = ({ children }) => {
   const location = useLocation();
@@ -49,7 +52,6 @@ const App = () => {
           <Route path="/men" element={<MensPage />} />
           <Route path="/product/:id" element={<ProductDetail />} />
           <Route path="/cart" element={<Cart />} />
-
           <Route
             path="/checkout"
             element={
@@ -58,12 +60,10 @@ const App = () => {
               </PrivateRoute>
             }
           />
-
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/payment-result" element={<PaymentResult />} />
           <Route path="/account" element={<Account />} />
-
           <Route
             path="/orders"
             element={
@@ -72,7 +72,6 @@ const App = () => {
               </PrivateRoute>
             }
           />
-
           <Route
             path="/admin/orders"
             element={
@@ -81,6 +80,10 @@ const App = () => {
               </PrivateRoute>
             }
           />
+          //privacy policy and term and condition and cookie policy
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/cookies" element={<CookiePolicy />} />
         </Routes>
       </Layout>
     </div>

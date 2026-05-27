@@ -10,11 +10,12 @@ export default function Register() {
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleRegister = async (e) => {
     e.preventDefault();
     setError("");
-
+    setLoading(true);
     try {
       await API.post("/api/auth/register", {
         username: name,
@@ -30,6 +31,8 @@ export default function Register() {
         err.response?.data?.message ||
           "Account could not be created. Try another email.",
       );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -73,8 +76,11 @@ export default function Register() {
 
           {error && <p className="text-red-500 text-sm">{error}</p>}
 
-          <button className="w-full bg-black text-white py-3 rounded-xl font-medium hover:opacity-90">
-            Create account
+          <button
+            className="w-full bg-black text-white py-3 rounded-xl font-medium hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={loading}
+          >
+            {loading ? "Creating account..." : "Create account"}
           </button>
         </form>
 
