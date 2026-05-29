@@ -1,11 +1,6 @@
-import { useState, memo, useCallback } from "react";
+import { useState, memo, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  SlidersHorizontal,
-  SearchX,
-  AlertCircle,
-  RefreshCw,
-} from "lucide-react";
+import { SlidersHorizontal, SearchX, AlertCircle } from "lucide-react";
 
 import ProductCard from "../Components/smallComponents/ProductCard";
 import Footer from "../Components/Sections/landing/Footer";
@@ -19,16 +14,23 @@ import {
   cardVariants,
 } from "../utils/productListing";
 
+const premiumEase = [0.16, 1, 0.3, 1];
+
 function ProductListing({ gender, title, categories }) {
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedPrice, setSelectedPrice] = useState(null);
   const [showFilters, setShowFilters] = useState(false);
 
-  const { products, loading, setLoading, error } = useProducts(
-    gender,
-    selectedCategories,
-    selectedPrice,
-  );
+  const {
+    products,
+    loading,
+    setLoading,
+    error,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    total,
+  } = useProducts(gender, selectedCategories, selectedPrice);
 
   const handleCategory = useCallback(
     (category) => {
@@ -49,6 +51,16 @@ function ProductListing({ gender, title, categories }) {
     setSelectedPrice(null);
   };
 
+  // For going to the top after switching the pages
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  }, [currentPage]);
+
+  const gridSyncKey = `${currentPage}-${products.map((p) => p._id || p.id).join(",")}`;
+
   return (
     <>
       <div className="max-w-7xl mx-auto px-4 pt-10 pb-20 text-black min-h-screen">
@@ -57,14 +69,13 @@ function ProductListing({ gender, title, categories }) {
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, ease: premiumEase }}
           >
             <h1 className="text-4xl md:text-6xl font-light tracking-tighter uppercase mb-4">
               {title}
             </h1>
             <div className="flex items-center gap-6 text-[10px] tracking-[0.2em] uppercase font-bold text-neutral-400">
-              <span className="tabular-nums">
-                {products?.length || 0} Items
-              </span>
+              <span className="tabular-nums">{total} Items</span>
               {(selectedCategories.length > 0 || selectedPrice) && (
                 <button
                   onClick={resetFilters}
@@ -116,7 +127,6 @@ function ProductListing({ gender, title, categories }) {
         </div>
 
         {/* GRID DISPLAY */}
-
         <div className="relative min-h-[500px]">
           <AnimatePresence mode="popLayout">
             {loading && products.length === 0 ? (
@@ -125,7 +135,12 @@ function ProductListing({ gender, title, categories }) {
                 variants={containerVariants}
                 initial="hidden"
                 animate="visible"
-                exit={{ opacity: 0 }}
+                exit={{
+                  opacity: 0,
+                  y: -12,
+                  filter: "blur(4px)",
+                  transition: { duration: 0.3, ease: premiumEase },
+                }}
                 className="grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-12"
               >
                 {[...Array(8)].map((_, i) => (
@@ -135,9 +150,10 @@ function ProductListing({ gender, title, categories }) {
             ) : error ? (
               <motion.div
                 key="error"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
+                initial={{ opacity: 0, y: 10, filter: "blur(2px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -10, filter: "blur(2px)" }}
+                transition={{ duration: 0.4, ease: premiumEase }}
                 className="flex flex-col items-center py-32 text-center"
               >
                 <AlertCircle size={40} className="text-red-400 mb-4" />
@@ -151,9 +167,10 @@ function ProductListing({ gender, title, categories }) {
             ) : products.length === 0 ? (
               <motion.div
                 key="empty"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
+                initial={{ opacity: 0, y: 15, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -15, filter: "blur(4px)" }}
+                transition={{ duration: 0.4, ease: premiumEase }}
                 className="flex flex-col items-center py-40 text-center w-full"
               >
                 <SearchX
@@ -173,15 +190,30 @@ function ProductListing({ gender, title, categories }) {
               </motion.div>
             ) : (
               <motion.div
-                key="active-grid"
-                variants={containerVariants}
+                key={`active-grid-${gridSyncKey}`}
                 initial="hidden"
-                animate="visible"
-                exit={{ opacity: 0 }}
-                className={`grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-12 transition-all duration-500 ease-in-out ${
-                  loading
-                    ? "opacity-50 blur-[2px] grayscale-[0.5] pointer-events-none"
-                    : "opacity-100 blur-0 grayscale-0"
+                animate={loading ? "shimmering" : "visible"}
+                exit={{
+                  opacity: 0,
+                  y: 15,
+                  filter: "blur(6px)",
+                  transition: { duration: 0.3, ease: premiumEase },
+                }}
+                variants={{
+                  hidden: { opacity: 0 },
+                  visible: {
+                    opacity: 1,
+                    filter: "blur(0px)",
+                    transition: { staggerChildren: 0.04, delayChildren: 0.01 },
+                  },
+                  shimmering: {
+                    opacity: 0.4,
+                    filter: "blur(2px)",
+                    transition: { duration: 0.3, ease: premiumEase },
+                  },
+                }}
+                className={`grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-12 ${
+                  loading ? "pointer-events-none" : ""
                 }`}
               >
                 <AnimatePresence mode="popLayout">
@@ -194,14 +226,16 @@ function ProductListing({ gender, title, categories }) {
                       animate="visible"
                       exit={{
                         opacity: 0,
-                        scale: 0.9,
-                        transition: { duration: 0.2 },
+                        scale: 0.93,
+                        y: 12,
+                        filter: "blur(4px)",
+                        transition: { duration: 0.25, ease: premiumEase },
                       }}
-                      whileHover={{ y: -4 }}
+                      whileHover={{ y: -6 }}
                       transition={{
                         type: "spring",
-                        stiffness: 120,
-                        damping: 18,
+                        stiffness: 140,
+                        damping: 20,
                       }}
                     >
                       <ProductCard {...p} />
@@ -226,6 +260,7 @@ function ProductListing({ gender, title, categories }) {
             </span>
           </motion.button>
         </div>
+
         {/* MOBILE DRAWER */}
         <MobileFilterDrawer
           isOpen={showFilters}
@@ -238,6 +273,41 @@ function ProductListing({ gender, title, categories }) {
           setLoading={setLoading}
         />
       </div>
+
+      {/* PAGINATION */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-3 my-10 flex-wrap">
+          <button
+            disabled={currentPage === 1}
+            onClick={() => setCurrentPage((prev) => prev - 1)}
+            className="px-5 py-2 border border-neutral-200 rounded-full text-[10px] uppercase tracking-[0.2em] disabled:opacity-40 disabled:cursor-not-allowed hover:border-black transition-all"
+          >
+            Prev
+          </button>
+
+          {[...Array(totalPages)].map((_, index) => (
+            <button
+              key={index}
+              onClick={() => setCurrentPage(index + 1)}
+              className={`w-10 h-10 rounded-full text-[10px] font-medium transition-all ${
+                currentPage === index + 1
+                  ? "bg-black text-white"
+                  : "border border-neutral-200 text-neutral-500 hover:border-black"
+              }`}
+            >
+              {index + 1}
+            </button>
+          ))}
+
+          <button
+            disabled={currentPage === totalPages}
+            onClick={() => setCurrentPage((prev) => prev + 1)}
+            className="px-5 py-2 border border-neutral-200 rounded-full text-[10px] uppercase tracking-[0.2em] disabled:opacity-40 disabled:cursor-not-allowed hover:border-black transition-all"
+          >
+            Next
+          </button>
+        </div>
+      )}
       <Footer />
     </>
   );
