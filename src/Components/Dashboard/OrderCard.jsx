@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   XCircle,
   AlertCircle,
+  Home,
 } from "lucide-react";
 
 // --- HELPERS ---
@@ -56,6 +57,10 @@ const CustomerDetails = ({ customer }) => (
       <div className="flex items-center gap-3 text-sm font-medium">
         <Phone size={16} className="text-gray-400 flex-shrink-0" />
         <span className="text-gray-600">{customer?.phone}</span>
+      </div>
+      <div className="flex items-center gap-3 text-sm font-medium">
+        <Home size={16} className="text-gray-400 flex-shrink-0" />
+        <span className="text-gray-600">{customer?.address}</span>
       </div>
     </div>
   </div>

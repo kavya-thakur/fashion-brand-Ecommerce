@@ -4,9 +4,16 @@ import { getProducts } from "../services/product.service";
 export const useProducts = (gender, selectedCategories, selectedPrice) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
 
   const buildQuery = useCallback(() => {
-    const params = { gender };
+    const params = {
+      gender,
+      page: currentPage,
+      limit: 8,
+    };
 
     if (selectedCategories.length > 0) {
       params.category = selectedCategories.join(",");
@@ -21,10 +28,15 @@ export const useProducts = (gender, selectedCategories, selectedPrice) => {
     }
 
     return params;
+  }, [gender, selectedCategories, selectedPrice, currentPage]);
+
+  useEffect(() => {
+    setCurrentPage(1);
   }, [gender, selectedCategories, selectedPrice]);
 
   useEffect(() => {
     let mounted = true;
+
     setLoading(true);
 
     async function fetchProducts() {
@@ -34,13 +46,17 @@ export const useProducts = (gender, selectedCategories, selectedPrice) => {
         if (!mounted) return;
 
         setProducts(data.products || []);
+        setTotal(data.total || 0);
+
+        setTotalPages(data.totalPages || 1);
       } catch (err) {
         console.log(err);
       } finally {
-        if (mounted) setLoading(false);
+        if (mounted) {
+          setLoading(false);
+        }
       }
     }
-
     fetchProducts();
 
     return () => {
@@ -48,5 +64,14 @@ export const useProducts = (gender, selectedCategories, selectedPrice) => {
     };
   }, [buildQuery]);
 
-  return { products, loading, setLoading };
+  return {
+    products,
+    loading,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    loading,
+    setLoading,
+    total,
+  };
 };

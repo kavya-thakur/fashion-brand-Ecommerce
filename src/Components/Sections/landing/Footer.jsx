@@ -39,15 +39,6 @@ export default function Footer() {
               { label: "Summer '26", to: "/#new-collection" },
             ]}
           />
-
-          <FooterColumn
-            title="Client Service"
-            links={[
-              { label: "Contact Us", to: "/contact" },
-              { label: "Shipping & Delivery", to: "/shipping" },
-              { label: "Returns & Exchanges", to: "/returns" },
-            ]}
-          />
         </div>
 
         {/* MIDDLE LINE */}

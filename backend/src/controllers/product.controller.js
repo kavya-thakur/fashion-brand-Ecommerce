@@ -1,6 +1,7 @@
 const productModel = require("../models/product.model");
+const mongoose = require("mongoose");
+// GET /products
 
-// GET /products?gender=men&page=1&limit=10
 async function fetchProducts(req, res) {
   try {
     const {
@@ -14,49 +15,50 @@ async function fetchProducts(req, res) {
 
     const filter = {};
 
-    // gender filter
     if (gender) {
-      filter.gender = { $regex: `^${gender}$`, $options: "i" };
+      filter.gender = gender.toLowerCase();
     }
 
-    // ✅ FIXED category filter
     if (category) {
-      const categories = category.split(",");
-
       filter.category = {
-        $in: categories.map((c) => new RegExp(`^${c}$`, "i")),
+        $in: category.split(",").map((c) => c.toLowerCase()),
       };
     }
 
-    // ✅ price filter (you were missing this)
     if (minPrice || maxPrice) {
       filter.price = {};
 
-      if (minPrice) filter.price.$gte = Number(minPrice);
+      if (minPrice) {
+        filter.price.$gte = Number(minPrice);
+      }
 
       if (maxPrice && maxPrice !== "Infinity") {
         filter.price.$lte = Number(maxPrice);
       }
     }
 
-    const skip = (page - 1) * limit;
+    const skip = (Number(page) - 1) * Number(limit);
 
-    const products = await productModel
-      .find(filter)
-      .skip(skip)
-      .limit(Number(limit));
+    const [products, total] = await Promise.all([
+      productModel
+        .find(filter)
+        .select("title price image rating category gender")
+        .skip(skip)
+        .limit(Number(limit))
+        .lean(),
 
-    const total = await productModel.countDocuments(filter);
+      productModel.countDocuments(filter),
+    ]);
 
     res.status(200).json({
-      message: "Products fetched successfully",
       total,
       page: Number(page),
-      totalPages: Math.ceil(total / limit),
+      totalPages: Math.ceil(total / Number(limit)),
       products,
     });
   } catch (error) {
     console.log(error);
+
     res.status(500).json({
       message: "Something went wrong",
     });
@@ -66,8 +68,12 @@ async function fetchProducts(req, res) {
 async function singleProduct(req, res) {
   try {
     const { id } = req.params;
-
-    const product = await productModel.findById(id);
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        message: "Invalid product ID",
+      });
+    }
+    const product = await productModel.findById(id).lean();
 
     if (!product) {
       return res.status(404).json({
@@ -160,23 +166,36 @@ async function searchProducts(req, res) {
     const { q } = req.query;
 
     if (!q || q.trim() === "") {
-      return res.json({ products: [] });
+      return res.status(200).json({
+        products: [],
+      });
     }
+
+    const searchText = q.trim();
 
     const products = await productModel
       .find({
-        title: { $regex: q, $options: "i" }, // 🔥 matches your schema (title)
+        title: {
+          $regex: searchText,
+          $options: "i",
+        },
       })
-      .limit(20);
+      .select("title price image rating category")
+      .limit(10)
+      .lean();
 
-    res.status(200).json({ products });
+    res.status(200).json({
+      products,
+    });
   } catch (error) {
-    console.log("❌ SEARCH ERROR:", error);
+    console.log("SEARCH ERROR:", error);
+
     res.status(500).json({
       message: "Search failed",
     });
   }
 }
+
 module.exports = {
   fetchProducts,
   createProduct,

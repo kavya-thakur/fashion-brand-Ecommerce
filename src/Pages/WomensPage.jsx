@@ -5,7 +5,7 @@ export default function WomensPage() {
     <ProductListing
       gender="women"
       title="Women's Fashion"
-      categories={["Dress", "Tops", "Jeans", "Skirt", "Jacket"]}
+      categories={["Dress", "Tops", "Jeans", "Skirt", "Jacket" , "Hoodie" ,"Tshirt"]}
     />
   );
 }
